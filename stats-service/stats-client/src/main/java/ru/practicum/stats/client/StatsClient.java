@@ -1,5 +1,7 @@
 package ru.practicum.stats.client;
 
+import lombok.AccessLevel;
+import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -19,11 +21,12 @@ import java.util.List;
 
 @Slf4j
 @Component
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class StatsClient {
 
-    private final RestClient restClient;
+    RestClient restClient;
 
-    private final String serverUrl;
+    String serverUrl;
 
     public StatsClient(@Value("${stats-server.url:http://localhost:9090}") String serverUrl) {
         this.serverUrl = serverUrl;

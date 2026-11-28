@@ -6,12 +6,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDateTime;
 
@@ -23,23 +19,24 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class EndpointHit {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    Long id;
 
     @Column(name = "app", nullable = false)
-    private String app;
+    String app;
 
     @Column(name = "uri", nullable = false)
-    private String uri;
+    String uri;
 
     @Column(name = "ip", nullable = false)
-    private String ip;
+    String ip;
 
     @Column(name = "created", nullable = false)
-    private LocalDateTime timestamp;
+    LocalDateTime timestamp;
 
     @Override
     public boolean equals(Object o) {

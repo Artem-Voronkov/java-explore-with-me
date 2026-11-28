@@ -3,10 +3,8 @@ package ru.practicum.stats.dto;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDateTime;
 
@@ -14,20 +12,21 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class EndpointHitDto {
 
-    private Long id;
+    Long id;
 
     @NotBlank
-    private String app;
+    String app;
 
     @NotBlank
-    private String uri;
+    String uri;
 
     @NotBlank
-    private String ip;
+    String ip;
 
     @NotNull
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = StatsDateFormat.PATTERN)
-    private LocalDateTime timestamp;
+    LocalDateTime timestamp;
 }
