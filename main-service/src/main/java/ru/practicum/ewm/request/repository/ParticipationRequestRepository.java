@@ -9,6 +9,7 @@ import ru.practicum.ewm.request.model.RequestStatus;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public interface ParticipationRequestRepository extends JpaRepository<ParticipationRequest, Long> {
 
@@ -22,4 +23,16 @@ public interface ParticipationRequestRepository extends JpaRepository<Participat
             GROUP BY r.event.id
             """)
     List<ConfirmedRequestsCount> countConfirmedByEventIds(@Param("eventIds") Collection<Long> eventIds);
+
+    boolean existsByRequesterIdAndEventId(Long requesterId, Long eventId);
+
+    List<ParticipationRequest> findAllByRequesterId(Long requesterId);
+
+    Optional<ParticipationRequest> findByIdAndRequesterId(Long requestId, Long requesterId);
+
+    List<ParticipationRequest> findAllByEventId(Long eventId);
+
+    List<ParticipationRequest> findAllByEventIdAndIdIn(Long eventId, Collection<Long> requestIds);
+
+    List<ParticipationRequest> findAllByEventIdAndStatus(Long eventId, RequestStatus status);
 }
