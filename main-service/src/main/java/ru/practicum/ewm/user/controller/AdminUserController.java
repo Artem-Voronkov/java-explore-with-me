@@ -36,8 +36,10 @@ public class AdminUserController {
 
     @GetMapping
     public List<UserDto> getUsers(@RequestParam(required = false) List<Long> ids,
-                                  @RequestParam(defaultValue = "0") @PositiveOrZero int from,
-                                  @RequestParam(defaultValue = "10") @Positive int size) {
+                                  @RequestParam(defaultValue = "0")
+                                  @PositiveOrZero(message = "Параметр from не может быть отрицательным") int from,
+                                  @RequestParam(defaultValue = "10")
+                                  @Positive(message = "Параметр size должен быть больше 0") int size) {
         log.info("GET /admin/users: ids={}, from={}, size={}", ids, from, size);
         return userService.getUsers(ids, from, size);
     }

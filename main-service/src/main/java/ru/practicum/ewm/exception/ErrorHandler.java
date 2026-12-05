@@ -1,7 +1,9 @@
 package ru.practicum.ewm.exception;
 
+import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.MessageSourceResolvable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -14,54 +16,109 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.LocalDateTime;
+import java.util.stream.Collectors;
 
 @Slf4j
 @RestControllerAdvice
 public class ErrorHandler {
 
-    @ExceptionHandler({
-            ValidationException.class,
-            MethodArgumentNotValidException.class,
-            ConstraintViolationException.class,
-            HandlerMethodValidationException.class,
-            MissingServletRequestParameterException.class,
-            MethodArgumentTypeMismatchException.class,
-            HttpMessageNotReadableException.class
-    })
+    private static final String BAD_REQUEST_REASON = "Запрос составлен некорректно.";
+
+    @ExceptionHandler
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ApiError handleBadRequest(Exception e) {
+    public ApiError handleValidation(ValidationException e) {
+        return badRequest(e.getMessage());
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiError handleNotValid(MethodArgumentNotValidException e) {
+        String message = e.getBindingResult().getFieldErrors().stream()
+                .map(error -> "Поле: " + error.getField()
+                        + ". Ошибка: " + error.getDefaultMessage()
+                        + ". Значение: " + error.getRejectedValue())
+                .collect(Collectors.joining("; "));
+        return badRequest(message);
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiError handleConstraintViolation(ConstraintViolationException e) {
+        String message = e.getConstraintViolations().stream()
+                .map(this::formatViolation)
+                .collect(Collectors.joining("; "));
+        return badRequest(message);
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiError handleMethodValidation(HandlerMethodValidationException e) {
+        String message = e.getAllErrors().stream()
+                .map(MessageSourceResolvable::getDefaultMessage)
+                .collect(Collectors.joining("; "));
+        return badRequest("Некорректные параметры запроса: " + message);
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiError handleMissingParameter(MissingServletRequestParameterException e) {
+        return badRequest("Не передан обязательный параметр: " + e.getParameterName());
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiError handleTypeMismatch(MethodArgumentTypeMismatchException e) {
+        return badRequest("Некорректное значение параметра " + e.getName() + ": " + e.getValue());
+    }
+
+    @ExceptionHandler
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ApiError handleNotReadable(HttpMessageNotReadableException e) {
         log.warn("400 BAD_REQUEST: {}", e.getMessage());
-        return buildError(HttpStatus.BAD_REQUEST, "Incorrectly made request.", e.getMessage());
+        return buildError(HttpStatus.BAD_REQUEST, BAD_REQUEST_REASON,
+                "Тело запроса отсутствует или содержит некорректный JSON");
     }
 
     @ExceptionHandler
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ApiError handleNotFound(NotFoundException e) {
         log.warn("404 NOT_FOUND: {}", e.getMessage());
-        return buildError(HttpStatus.NOT_FOUND, "The required object was not found.", e.getMessage());
+        return buildError(HttpStatus.NOT_FOUND, "Искомый объект не найден.", e.getMessage());
     }
 
     @ExceptionHandler
     @ResponseStatus(HttpStatus.CONFLICT)
     public ApiError handleConflict(ConflictException e) {
         log.warn("409 CONFLICT: {}", e.getMessage());
-        return buildError(HttpStatus.CONFLICT, "For the requested operation the conditions are not met.",
-                e.getMessage());
+        return buildError(HttpStatus.CONFLICT, "Условия выполнения операции не соблюдены.", e.getMessage());
     }
 
     @ExceptionHandler
     @ResponseStatus(HttpStatus.CONFLICT)
     public ApiError handleDataIntegrity(DataIntegrityViolationException e) {
-        log.warn("409 CONFLICT (integrity): {}", e.getMessage());
-        return buildError(HttpStatus.CONFLICT, "Integrity constraint has been violated.",
-                e.getMostSpecificCause().getMessage());
+        log.warn("409 CONFLICT: {}", e.getMostSpecificCause().getMessage());
+        return buildError(HttpStatus.CONFLICT, "Нарушение целостности данных.",
+                "Операция нарушает ограничения базы данных (например, значение уже существует)");
     }
 
     @ExceptionHandler
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ApiError handleOther(Throwable e) {
         log.error("500 INTERNAL_SERVER_ERROR", e);
-        return buildError(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error.", e.getMessage());
+        return buildError(HttpStatus.INTERNAL_SERVER_ERROR, "Внутренняя ошибка сервера.", e.getMessage());
+    }
+
+    private String formatViolation(ConstraintViolation<?> violation) {
+        String path = violation.getPropertyPath().toString();
+        String parameter = path.substring(path.lastIndexOf('.') + 1);
+        return "Параметр: " + parameter
+                + ". Ошибка: " + violation.getMessage()
+                + ". Значение: " + violation.getInvalidValue();
+    }
+
+    private ApiError badRequest(String message) {
+        log.warn("400 BAD_REQUEST: {}", message);
+        return buildError(HttpStatus.BAD_REQUEST, BAD_REQUEST_REASON, message);
     }
 
     private ApiError buildError(HttpStatus status, String reason, String message) {
