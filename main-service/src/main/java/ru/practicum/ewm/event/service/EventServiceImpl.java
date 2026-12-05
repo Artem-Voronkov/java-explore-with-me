@@ -1,17 +1,21 @@
 package ru.practicum.ewm.event.service;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.ewm.category.model.Category;
 import ru.practicum.ewm.category.repository.CategoryRepository;
 import ru.practicum.ewm.event.dto.EventFullDto;
 import ru.practicum.ewm.event.dto.EventShortDto;
+import ru.practicum.ewm.event.dto.EventSort;
 import ru.practicum.ewm.event.dto.NewEventDto;
+import ru.practicum.ewm.event.dto.UpdateEventAdminRequest;
 import ru.practicum.ewm.event.dto.UpdateEventRequest;
 import ru.practicum.ewm.event.dto.UpdateEventUserRequest;
 import ru.practicum.ewm.event.mapper.EventMapper;
@@ -26,7 +30,18 @@ import ru.practicum.ewm.user.repository.UserRepository;
 import ru.practicum.ewm.util.PageRequestUtil;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
+
+import static ru.practicum.ewm.event.repository.EventSpecifications.categoryIn;
+import static ru.practicum.ewm.event.repository.EventSpecifications.eventDateFrom;
+import static ru.practicum.ewm.event.repository.EventSpecifications.eventDateTo;
+import static ru.practicum.ewm.event.repository.EventSpecifications.hasState;
+import static ru.practicum.ewm.event.repository.EventSpecifications.initiatorIn;
+import static ru.practicum.ewm.event.repository.EventSpecifications.onlyAvailable;
+import static ru.practicum.ewm.event.repository.EventSpecifications.paidIs;
+import static ru.practicum.ewm.event.repository.EventSpecifications.stateIn;
+import static ru.practicum.ewm.event.repository.EventSpecifications.textInAnnotationOrDescription;
 
 @Slf4j
 @Service
@@ -36,6 +51,8 @@ import java.util.List;
 public class EventServiceImpl implements EventService {
 
     private static final int USER_MIN_HOURS_BEFORE_EVENT = 2;
+
+    private static final int ADMIN_MIN_HOURS_BEFORE_PUBLISH = 1;
 
     EventRepository eventRepository;
 
@@ -92,6 +109,105 @@ public class EventServiceImpl implements EventService {
         }
         log.info("Пользователь id={} обновил событие: {}", userId, event);
         return eventStatsService.toEventFullDto(event);
+    }
+
+    @Override
+    public List<EventFullDto> searchEventsByAdmin(List<Long> users, List<EventState> states, List<Long> categories,
+                                                  LocalDateTime rangeStart, LocalDateTime rangeEnd,
+                                                  int from, int size) {
+        checkRange(rangeStart, rangeEnd);
+        Specification<Event> spec = Specification.where(initiatorIn(users))
+                .and(stateIn(states))
+                .and(categoryIn(categories))
+                .and(eventDateFrom(rangeStart))
+                .and(eventDateTo(rangeEnd));
+        List<Event> events = eventRepository.findAll(spec, PageRequestUtil.of(from, size, Sort.by("id")))
+                .getContent();
+        return eventStatsService.toEventFullDtos(events);
+    }
+
+    @Override
+    @Transactional
+    public EventFullDto updateEventByAdmin(Long eventId, UpdateEventAdminRequest request) {
+        Event event = eventRepository.findWithDetailsById(eventId)
+                .orElseThrow(() -> new NotFoundException("Событие с id=" + eventId + " не найдено"));
+        if (request.getEventDate() != null && request.getEventDate().isBefore(LocalDateTime.now())) {
+            throw new ValidationException("Дата события не может быть в прошлом: " + request.getEventDate());
+        }
+        applyUpdate(event, request);
+
+        if (request.getStateAction() != null) {
+            switch (request.getStateAction()) {
+                case PUBLISH_EVENT -> publish(event);
+                case REJECT_EVENT -> reject(event);
+                default -> throw new ValidationException("Неизвестное действие: " + request.getStateAction());
+            }
+        }
+        log.info("Администратор обновил событие: {}", event);
+        return eventStatsService.toEventFullDto(event);
+    }
+
+    @Override
+    public List<EventShortDto> getPublicEvents(String text, List<Long> categories, Boolean paid,
+                                               LocalDateTime rangeStart, LocalDateTime rangeEnd,
+                                               boolean onlyAvailable, EventSort sort, int from, int size,
+                                               HttpServletRequest httpRequest) {
+        checkRange(rangeStart, rangeEnd);
+        LocalDateTime start = (rangeStart == null && rangeEnd == null) ? LocalDateTime.now() : rangeStart;
+
+        Specification<Event> spec = Specification.where(hasState(EventState.PUBLISHED))
+                .and(textInAnnotationOrDescription(text))
+                .and(categoryIn(categories))
+                .and(paidIs(paid))
+                .and(eventDateFrom(start))
+                .and(eventDateTo(rangeEnd))
+                .and(onlyAvailable(onlyAvailable));
+        Sort order = sort == EventSort.EVENT_DATE ? Sort.by("eventDate") : Sort.by("id");
+        List<Event> events = eventRepository.findAll(spec, PageRequestUtil.of(from, size, order)).getContent();
+
+        eventStatsService.saveHit(httpRequest);
+        List<EventShortDto> result = eventStatsService.toEventShortDtos(events);
+        if (sort == EventSort.VIEWS) {
+            return result.stream()
+                    .sorted(Comparator.comparing(EventShortDto::getViews).reversed())
+                    .toList();
+        }
+        return result;
+    }
+
+    @Override
+    public EventFullDto getPublicEvent(Long eventId, HttpServletRequest httpRequest) {
+        Event event = eventRepository.findByIdAndState(eventId, EventState.PUBLISHED)
+                .orElseThrow(() -> new NotFoundException("Опубликованное событие с id=" + eventId + " не найдено"));
+        eventStatsService.saveHit(httpRequest);
+        return eventStatsService.toEventFullDto(event);
+    }
+
+    private void publish(Event event) {
+        if (event.getState() != EventState.PENDING) {
+            throw new ConflictException("Опубликовать можно только событие в состоянии ожидания публикации, "
+                    + "текущее состояние: " + event.getState());
+        }
+        LocalDateTime now = LocalDateTime.now();
+        if (event.getEventDate().isBefore(now.plusHours(ADMIN_MIN_HOURS_BEFORE_PUBLISH))) {
+            throw new ConflictException("Дата начала события должна быть не ранее чем через "
+                    + ADMIN_MIN_HOURS_BEFORE_PUBLISH + " ч. от даты публикации");
+        }
+        event.setState(EventState.PUBLISHED);
+        event.setPublishedOn(now);
+    }
+
+    private void reject(Event event) {
+        if (event.getState() == EventState.PUBLISHED) {
+            throw new ConflictException("Нельзя отклонить уже опубликованное событие");
+        }
+        event.setState(EventState.CANCELED);
+    }
+
+    private void checkRange(LocalDateTime rangeStart, LocalDateTime rangeEnd) {
+        if (rangeStart != null && rangeEnd != null && rangeStart.isAfter(rangeEnd)) {
+            throw new ValidationException("Дата начала диапазона не может быть позже даты окончания");
+        }
     }
 
     private void applyUpdate(Event event, UpdateEventRequest request) {
