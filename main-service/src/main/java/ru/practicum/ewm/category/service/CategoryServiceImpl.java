@@ -34,7 +34,7 @@ public class CategoryServiceImpl implements CategoryService {
     @Transactional
     public CategoryDto createCategory(NewCategoryDto dto) {
         if (categoryRepository.existsByName(dto.getName())) {
-            throw new ConflictException("Категория с названием " + dto.getName() + " уже существует");
+            throw new ConflictException(String.format("Категория с названием %s уже существует", dto.getName()));
         }
         Category saved = categoryRepository.save(CategoryMapper.toCategory(dto));
         log.info("Создана категория: {}", saved);
@@ -46,7 +46,7 @@ public class CategoryServiceImpl implements CategoryService {
     public CategoryDto updateCategory(Long catId, CategoryDto dto) {
         Category category = getCategoryOrThrow(catId);
         if (categoryRepository.existsByNameAndIdNot(dto.getName(), catId)) {
-            throw new ConflictException("Категория с названием " + dto.getName() + " уже существует");
+            throw new ConflictException(String.format("Категория с названием %s уже существует", dto.getName()));
         }
         category.setName(dto.getName());
         log.info("Обновлена категория: {}", category);
@@ -57,10 +57,10 @@ public class CategoryServiceImpl implements CategoryService {
     @Transactional
     public void deleteCategory(Long catId) {
         if (!categoryRepository.existsById(catId)) {
-            throw new NotFoundException("Категория с id=" + catId + " не найдена");
+            throw new NotFoundException(String.format("Категория с id=%d не найдена", catId));
         }
         if (eventRepository.existsByCategoryId(catId)) {
-            throw new ConflictException("Категория с id=" + catId + " не пустая: к ней привязаны события");
+            throw new ConflictException(String.format("Категория с id=%d не пустая: к ней привязаны события", catId));
         }
         categoryRepository.deleteById(catId);
         log.info("Удалена категория с id={}", catId);
@@ -80,6 +80,6 @@ public class CategoryServiceImpl implements CategoryService {
 
     private Category getCategoryOrThrow(Long catId) {
         return categoryRepository.findById(catId)
-                .orElseThrow(() -> new NotFoundException("Категория с id=" + catId + " не найдена"));
+                .orElseThrow(() -> new NotFoundException(String.format("Категория с id=%d не найдена", catId)));
     }
 }

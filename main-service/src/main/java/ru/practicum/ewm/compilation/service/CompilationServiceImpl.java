@@ -47,7 +47,7 @@ public class CompilationServiceImpl implements CompilationService {
     @Transactional
     public CompilationDto createCompilation(NewCompilationDto dto) {
         if (compilationRepository.existsByTitle(dto.getTitle())) {
-            throw new ConflictException("Подборка с заголовком " + dto.getTitle() + " уже существует");
+            throw new ConflictException(String.format("Подборка с заголовком %s уже существует", dto.getTitle()));
         }
         Compilation saved = compilationRepository.save(
                 CompilationMapper.toCompilation(dto, findEvents(dto.getEvents())));
@@ -61,7 +61,8 @@ public class CompilationServiceImpl implements CompilationService {
         Compilation compilation = getCompilationOrThrow(compId);
         if (request.getTitle() != null) {
             if (compilationRepository.existsByTitleAndIdNot(request.getTitle(), compId)) {
-                throw new ConflictException("Подборка с заголовком " + request.getTitle() + " уже существует");
+                throw new ConflictException(
+                        String.format("Подборка с заголовком %s уже существует", request.getTitle()));
             }
             compilation.setTitle(request.getTitle());
         }
@@ -79,7 +80,7 @@ public class CompilationServiceImpl implements CompilationService {
     @Transactional
     public void deleteCompilation(Long compId) {
         if (!compilationRepository.existsById(compId)) {
-            throw new NotFoundException("Подборка с id=" + compId + " не найдена");
+            throw new NotFoundException(String.format("Подборка с id=%d не найдена", compId));
         }
         compilationRepository.deleteById(compId);
         log.info("Удалена подборка с id={}", compId);
@@ -120,13 +121,13 @@ public class CompilationServiceImpl implements CompilationService {
         }
         List<Event> events = eventRepository.findAllByIdIn(eventIds);
         if (events.size() != eventIds.size()) {
-            throw new NotFoundException("Некоторые события из списка " + eventIds + " не найдены");
+            throw new NotFoundException(String.format("Некоторые события из списка %s не найдены", eventIds));
         }
         return new HashSet<>(events);
     }
 
     private Compilation getCompilationOrThrow(Long compId) {
         return compilationRepository.findById(compId)
-                .orElseThrow(() -> new NotFoundException("Подборка с id=" + compId + " не найдена"));
+                .orElseThrow(() -> new NotFoundException(String.format("Подборка с id=%d не найдена", compId)));
     }
 }

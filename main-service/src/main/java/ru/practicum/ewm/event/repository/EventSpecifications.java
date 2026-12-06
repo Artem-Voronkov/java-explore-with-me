@@ -66,7 +66,7 @@ public final class EventSpecifications {
         if (text == null || text.isBlank()) {
             return null;
         }
-        String pattern = "%" + text.toLowerCase() + "%";
+        String pattern = String.format("%%%s%%", text.toLowerCase());
         return (root, query, cb) -> cb.or(
                 cb.like(cb.lower(root.<String>get("annotation")), pattern),
                 cb.like(cb.lower(root.<String>get("description")), pattern));

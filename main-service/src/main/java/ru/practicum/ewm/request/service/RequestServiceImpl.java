@@ -50,9 +50,9 @@ public class RequestServiceImpl implements RequestService {
     @Transactional
     public ParticipationRequestDto createRequest(Long userId, Long eventId) {
         User requester = userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("Пользователь с id=" + userId + " не найден"));
+                .orElseThrow(() -> new NotFoundException(String.format("Пользователь с id=%d не найден", userId)));
         Event event = eventRepository.findById(eventId)
-                .orElseThrow(() -> new NotFoundException("Событие с id=" + eventId + " не найдено"));
+                .orElseThrow(() -> new NotFoundException(String.format("Событие с id=%d не найдено", eventId)));
 
         if (event.getInitiator().getId().equals(userId)) {
             throw new ConflictException("Инициатор события не может подать заявку на участие в своём событии");
@@ -61,11 +61,11 @@ public class RequestServiceImpl implements RequestService {
             throw new ConflictException("Нельзя участвовать в неопубликованном событии");
         }
         if (requestRepository.existsByRequesterIdAndEventId(userId, eventId)) {
-            throw new ConflictException("Заявка на участие в событии id=" + eventId + " уже существует");
+            throw new ConflictException(String.format("Заявка на участие в событии id=%d уже существует", eventId));
         }
         int limit = event.getParticipantLimit();
         if (limit > 0 && requestRepository.countByEventIdAndStatus(eventId, RequestStatus.CONFIRMED) >= limit) {
-            throw new ConflictException("У события id=" + eventId + " достигнут лимит участников");
+            throw new ConflictException(String.format("У события id=%d достигнут лимит участников", eventId));
         }
 
         boolean autoConfirm = limit == 0 || !event.getRequestModeration();
@@ -85,7 +85,7 @@ public class RequestServiceImpl implements RequestService {
     public ParticipationRequestDto cancelRequest(Long userId, Long requestId) {
         ParticipationRequest request = requestRepository.findByIdAndRequesterId(requestId, userId)
                 .orElseThrow(() -> new NotFoundException(
-                        "Заявка с id=" + requestId + " пользователя с id=" + userId + " не найдена"));
+                        String.format("Заявка с id=%d пользователя с id=%d не найдена", requestId, userId)));
         request.setStatus(RequestStatus.CANCELED);
         log.info("Пользователь id={} отменил заявку id={}", userId, requestId);
         return RequestMapper.toDto(request);
@@ -107,7 +107,7 @@ public class RequestServiceImpl implements RequestService {
         List<ParticipationRequest> requests =
                 requestRepository.findAllByEventIdAndIdIn(eventId, updateRequest.getRequestIds());
         if (requests.size() != updateRequest.getRequestIds().size()) {
-            throw new NotFoundException("Некоторые заявки не найдены у события с id=" + eventId);
+            throw new NotFoundException(String.format("Некоторые заявки не найдены у события с id=%d", eventId));
         }
         if (requests.stream().anyMatch(request -> request.getStatus() != RequestStatus.PENDING)) {
             throw new ConflictException("Статус можно изменить только у заявок, находящихся в состоянии ожидания");
@@ -125,7 +125,7 @@ public class RequestServiceImpl implements RequestService {
         int limit = event.getParticipantLimit();
         long confirmed = requestRepository.countByEventIdAndStatus(eventId, RequestStatus.CONFIRMED);
         if (limit > 0 && confirmed >= limit) {
-            throw new ConflictException("У события id=" + eventId + " достигнут лимит одобренных заявок");
+            throw new ConflictException(String.format("У события id=%d достигнут лимит одобренных заявок", eventId));
         }
         for (ParticipationRequest request : requests) {
             if (limit == 0 || confirmed < limit) {
@@ -147,13 +147,13 @@ public class RequestServiceImpl implements RequestService {
 
     private void checkUserExists(Long userId) {
         if (!userRepository.existsById(userId)) {
-            throw new NotFoundException("Пользователь с id=" + userId + " не найден");
+            throw new NotFoundException(String.format("Пользователь с id=%d не найден", userId));
         }
     }
 
     private Event getUserEventOrThrow(Long userId, Long eventId) {
         return eventRepository.findByIdAndInitiatorId(eventId, userId)
                 .orElseThrow(() -> new NotFoundException(
-                        "Событие с id=" + eventId + " пользователя с id=" + userId + " не найдено"));
+                        String.format("Событие с id=%d пользователя с id=%d не найдено", eventId, userId)));
     }
 }

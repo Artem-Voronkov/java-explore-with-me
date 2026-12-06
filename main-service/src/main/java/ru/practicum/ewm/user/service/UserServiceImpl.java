@@ -32,7 +32,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public UserDto createUser(NewUserRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new ConflictException("Пользователь с email " + request.getEmail() + " уже существует");
+            throw new ConflictException(String.format("Пользователь с email %s уже существует", request.getEmail()));
         }
         User saved = userRepository.save(UserMapper.toUser(request));
         log.info("Создан пользователь: {}", saved);
@@ -54,7 +54,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void deleteUser(Long userId) {
         if (!userRepository.existsById(userId)) {
-            throw new NotFoundException("Пользователь с id=" + userId + " не найден");
+            throw new NotFoundException(String.format("Пользователь с id=%d не найден", userId));
         }
         userRepository.deleteById(userId);
         log.info("Удалён пользователь с id={}", userId);

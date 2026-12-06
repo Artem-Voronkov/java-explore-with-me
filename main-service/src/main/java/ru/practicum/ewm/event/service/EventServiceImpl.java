@@ -74,7 +74,7 @@ public class EventServiceImpl implements EventService {
     @Transactional
     public EventFullDto createEvent(Long userId, NewEventDto dto) {
         User initiator = userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("Пользователь с id=" + userId + " не найден"));
+                .orElseThrow(() -> new NotFoundException(String.format("Пользователь с id=%d не найден", userId)));
         Category category = getCategoryOrThrow(dto.getCategory());
         checkEventDate(dto.getEventDate(), USER_MIN_HOURS_BEFORE_EVENT);
 
@@ -104,7 +104,8 @@ public class EventServiceImpl implements EventService {
             switch (request.getStateAction()) {
                 case SEND_TO_REVIEW -> event.setState(EventState.PENDING);
                 case CANCEL_REVIEW -> event.setState(EventState.CANCELED);
-                default -> throw new ValidationException("Неизвестное действие: " + request.getStateAction());
+                default -> throw new ValidationException(
+                        String.format("Неизвестное действие: %s", request.getStateAction()));
             }
         }
         log.info("Пользователь id={} обновил событие: {}", userId, event);
@@ -130,9 +131,10 @@ public class EventServiceImpl implements EventService {
     @Transactional
     public EventFullDto updateEventByAdmin(Long eventId, UpdateEventAdminRequest request) {
         Event event = eventRepository.findWithDetailsById(eventId)
-                .orElseThrow(() -> new NotFoundException("Событие с id=" + eventId + " не найдено"));
+                .orElseThrow(() -> new NotFoundException(String.format("Событие с id=%d не найдено", eventId)));
         if (request.getEventDate() != null && request.getEventDate().isBefore(LocalDateTime.now())) {
-            throw new ValidationException("Дата события не может быть в прошлом: " + request.getEventDate());
+            throw new ValidationException(
+                    String.format("Дата события не может быть в прошлом: %s", request.getEventDate()));
         }
         applyUpdate(event, request);
 
@@ -140,7 +142,8 @@ public class EventServiceImpl implements EventService {
             switch (request.getStateAction()) {
                 case PUBLISH_EVENT -> publish(event);
                 case REJECT_EVENT -> reject(event);
-                default -> throw new ValidationException("Неизвестное действие: " + request.getStateAction());
+                default -> throw new ValidationException(
+                        String.format("Неизвестное действие: %s", request.getStateAction()));
             }
         }
         log.info("Администратор обновил событие: {}", event);
@@ -178,20 +181,23 @@ public class EventServiceImpl implements EventService {
     @Override
     public EventFullDto getPublicEvent(Long eventId, HttpServletRequest httpRequest) {
         Event event = eventRepository.findByIdAndState(eventId, EventState.PUBLISHED)
-                .orElseThrow(() -> new NotFoundException("Опубликованное событие с id=" + eventId + " не найдено"));
+                .orElseThrow(() -> new NotFoundException(
+                        String.format("Опубликованное событие с id=%d не найдено", eventId)));
         eventStatsService.saveHit(httpRequest);
         return eventStatsService.toEventFullDto(event);
     }
 
     private void publish(Event event) {
         if (event.getState() != EventState.PENDING) {
-            throw new ConflictException("Опубликовать можно только событие в состоянии ожидания публикации, "
-                    + "текущее состояние: " + event.getState());
+            throw new ConflictException(String.format(
+                    "Опубликовать можно только событие в состоянии ожидания публикации, текущее состояние: %s",
+                    event.getState()));
         }
         LocalDateTime now = LocalDateTime.now();
         if (event.getEventDate().isBefore(now.plusHours(ADMIN_MIN_HOURS_BEFORE_PUBLISH))) {
-            throw new ConflictException("Дата начала события должна быть не ранее чем через "
-                    + ADMIN_MIN_HOURS_BEFORE_PUBLISH + " ч. от даты публикации");
+            throw new ConflictException(String.format(
+                    "Дата начала события должна быть не ранее чем через %d ч. от даты публикации",
+                    ADMIN_MIN_HOURS_BEFORE_PUBLISH));
         }
         event.setState(EventState.PUBLISHED);
         event.setPublishedOn(now);
@@ -242,25 +248,26 @@ public class EventServiceImpl implements EventService {
 
     private void checkEventDate(LocalDateTime eventDate, int minHoursBefore) {
         if (eventDate.isBefore(LocalDateTime.now().plusHours(minHoursBefore))) {
-            throw new ValidationException("Дата события должна быть не раньше чем через "
-                    + minHoursBefore + " ч. от текущего момента: " + eventDate);
+            throw new ValidationException(String.format(
+                    "Дата события должна быть не раньше чем через %d ч. от текущего момента: %s",
+                    minHoursBefore, eventDate));
         }
     }
 
     private void checkUserExists(Long userId) {
         if (!userRepository.existsById(userId)) {
-            throw new NotFoundException("Пользователь с id=" + userId + " не найден");
+            throw new NotFoundException(String.format("Пользователь с id=%d не найден", userId));
         }
     }
 
     private Category getCategoryOrThrow(Long catId) {
         return categoryRepository.findById(catId)
-                .orElseThrow(() -> new NotFoundException("Категория с id=" + catId + " не найдена"));
+                .orElseThrow(() -> new NotFoundException(String.format("Категория с id=%d не найдена", catId)));
     }
 
     private Event getUserEventOrThrow(Long userId, Long eventId) {
         return eventRepository.findByIdAndInitiatorId(eventId, userId)
                 .orElseThrow(() -> new NotFoundException(
-                        "Событие с id=" + eventId + " пользователя с id=" + userId + " не найдено"));
+                        String.format("Событие с id=%d пользователя с id=%d не найдено", eventId, userId)));
     }
 }

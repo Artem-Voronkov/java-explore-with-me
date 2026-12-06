@@ -34,9 +34,8 @@ public class ErrorHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ApiError handleNotValid(MethodArgumentNotValidException e) {
         String message = e.getBindingResult().getFieldErrors().stream()
-                .map(error -> "Поле: " + error.getField()
-                        + ". Ошибка: " + error.getDefaultMessage()
-                        + ". Значение: " + error.getRejectedValue())
+                .map(error -> String.format("Поле: %s. Ошибка: %s. Значение: %s",
+                        error.getField(), error.getDefaultMessage(), error.getRejectedValue()))
                 .collect(Collectors.joining("; "));
         return badRequest(message);
     }
@@ -56,19 +55,19 @@ public class ErrorHandler {
         String message = e.getAllErrors().stream()
                 .map(MessageSourceResolvable::getDefaultMessage)
                 .collect(Collectors.joining("; "));
-        return badRequest("Некорректные параметры запроса: " + message);
+        return badRequest(String.format("Некорректные параметры запроса: %s", message));
     }
 
     @ExceptionHandler
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ApiError handleMissingParameter(MissingServletRequestParameterException e) {
-        return badRequest("Не передан обязательный параметр: " + e.getParameterName());
+        return badRequest(String.format("Не передан обязательный параметр: %s", e.getParameterName()));
     }
 
     @ExceptionHandler
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ApiError handleTypeMismatch(MethodArgumentTypeMismatchException e) {
-        return badRequest("Некорректное значение параметра " + e.getName() + ": " + e.getValue());
+        return badRequest(String.format("Некорректное значение параметра %s: %s", e.getName(), e.getValue()));
     }
 
     @ExceptionHandler
@@ -111,9 +110,8 @@ public class ErrorHandler {
     private String formatViolation(ConstraintViolation<?> violation) {
         String path = violation.getPropertyPath().toString();
         String parameter = path.substring(path.lastIndexOf('.') + 1);
-        return "Параметр: " + parameter
-                + ". Ошибка: " + violation.getMessage()
-                + ". Значение: " + violation.getInvalidValue();
+        return String.format("Параметр: %s. Ошибка: %s. Значение: %s",
+                parameter, violation.getMessage(), violation.getInvalidValue());
     }
 
     private ApiError badRequest(String message) {
