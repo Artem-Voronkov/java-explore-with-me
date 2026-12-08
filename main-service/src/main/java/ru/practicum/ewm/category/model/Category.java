@@ -34,14 +34,14 @@ public class Category {
     String name;
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         }
-        if (!(o instanceof Category)) {
+        if (!(other instanceof Category)) {
             return false;
         }
-        return id != null && id.equals(((Category) o).getId());
+        return id != null && id.equals(((Category) other).getId());
     }
 
     @Override

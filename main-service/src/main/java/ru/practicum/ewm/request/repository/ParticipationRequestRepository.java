@@ -16,11 +16,11 @@ public interface ParticipationRequestRepository extends JpaRepository<Participat
     long countByEventIdAndStatus(Long eventId, RequestStatus status);
 
     @Query("""
-            SELECT new ru.practicum.ewm.request.dto.ConfirmedRequestsCount(r.event.id, COUNT(r))
-            FROM ParticipationRequest r
-            WHERE r.event.id IN :eventIds
-              AND r.status = ru.practicum.ewm.request.model.RequestStatus.CONFIRMED
-            GROUP BY r.event.id
+            SELECT new ru.practicum.ewm.request.dto.ConfirmedRequestsCount(request.event.id, COUNT(request))
+            FROM ParticipationRequest request
+            WHERE request.event.id IN :eventIds
+              AND request.status = ru.practicum.ewm.request.model.RequestStatus.CONFIRMED
+            GROUP BY request.event.id
             """)
     List<ConfirmedRequestsCount> countConfirmedByEventIds(@Param("eventIds") Collection<Long> eventIds);
 

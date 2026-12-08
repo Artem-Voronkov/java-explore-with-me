@@ -9,7 +9,7 @@ import java.util.List;
 
 public interface PlaceService {
 
-    PlaceDto createPlace(NewPlaceDto dto);
+    PlaceDto createPlace(NewPlaceDto newPlaceDto);
 
     PlaceDto updatePlace(Long placeId, UpdatePlaceRequest request);
 

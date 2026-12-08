@@ -8,12 +8,12 @@ public final class EndpointHitMapper {
     private EndpointHitMapper() {
     }
 
-    public static EndpointHit toEntity(EndpointHitDto dto) {
+    public static EndpointHit toEntity(EndpointHitDto endpointHitDto) {
         return EndpointHit.builder()
-                .app(dto.getApp())
-                .uri(dto.getUri())
-                .ip(dto.getIp())
-                .timestamp(dto.getTimestamp())
+                .app(endpointHitDto.getApp())
+                .uri(endpointHitDto.getUri())
+                .ip(endpointHitDto.getIp())
+                .timestamp(endpointHitDto.getTimestamp())
                 .build();
     }
 

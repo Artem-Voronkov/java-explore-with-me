@@ -45,11 +45,11 @@ public class PlaceServiceImpl implements PlaceService {
 
     @Override
     @Transactional
-    public PlaceDto createPlace(NewPlaceDto dto) {
-        if (placeRepository.existsByName(dto.getName())) {
-            throw new ConflictException(String.format("Место с названием %s уже существует", dto.getName()));
+    public PlaceDto createPlace(NewPlaceDto newPlaceDto) {
+        if (placeRepository.existsByName(newPlaceDto.getName())) {
+            throw new ConflictException(String.format("Место с названием %s уже существует", newPlaceDto.getName()));
         }
-        Place saved = placeRepository.save(PlaceMapper.toPlace(dto));
+        Place saved = placeRepository.save(PlaceMapper.toPlace(newPlaceDto));
         log.info("Создано место: {}", saved);
         return PlaceMapper.toPlaceDto(saved);
     }
@@ -103,10 +103,11 @@ public class PlaceServiceImpl implements PlaceService {
     @Override
     public List<EventShortDto> getPlaceEvents(Long placeId, int from, int size) {
         Place place = getPlaceOrThrow(placeId);
-        Specification<Event> spec = Specification.where(hasState(EventState.PUBLISHED))
+        Specification<Event> specification = Specification.where(hasState(EventState.PUBLISHED))
                 .and(eventDateFrom(LocalDateTime.now()))
                 .and(withinRadius(place.getLat(), place.getLon(), place.getRadius()));
-        List<Event> events = eventRepository.findAll(spec, PageRequestUtil.of(from, size, Sort.by("eventDate")))
+        List<Event> events = eventRepository
+                .findAll(specification, PageRequestUtil.of(from, size, Sort.by("eventDate")))
                 .getContent();
         return eventStatsService.toEventShortDtos(events);
     }

@@ -9,9 +9,9 @@ public final class CategoryMapper {
     private CategoryMapper() {
     }
 
-    public static Category toCategory(NewCategoryDto dto) {
+    public static Category toCategory(NewCategoryDto newCategoryDto) {
         return Category.builder()
-                .name(dto.getName())
+                .name(newCategoryDto.getName())
                 .build();
     }
 

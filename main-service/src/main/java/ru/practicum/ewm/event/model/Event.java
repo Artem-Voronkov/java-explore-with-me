@@ -85,14 +85,14 @@ public class Event {
     EventState state;
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         }
-        if (!(o instanceof Event)) {
+        if (!(other instanceof Event)) {
             return false;
         }
-        return id != null && id.equals(((Event) o).getId());
+        return id != null && id.equals(((Event) other).getId());
     }
 
     @Override

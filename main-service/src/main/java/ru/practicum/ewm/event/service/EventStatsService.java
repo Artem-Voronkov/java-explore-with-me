@@ -61,7 +61,7 @@ public class EventStatsService {
         List<ViewStatsDto> stats = statsClient.getStats(start, LocalDateTime.now(), uris, true);
         return stats.stream()
                 .collect(Collectors.toMap(
-                        stat -> Long.parseLong(stat.getUri().substring(EVENTS_URI_PREFIX.length())),
+                        viewStats -> Long.parseLong(viewStats.getUri().substring(EVENTS_URI_PREFIX.length())),
                         ViewStatsDto::getHits,
                         Long::sum));
     }

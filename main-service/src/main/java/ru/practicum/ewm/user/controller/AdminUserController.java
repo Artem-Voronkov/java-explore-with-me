@@ -32,6 +32,8 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class AdminUserController {
 
+    private static final String USER_ID_PATH = "/{userId}";
+
     UserService userService;
 
     @GetMapping
@@ -51,7 +53,7 @@ public class AdminUserController {
         return userService.createUser(request);
     }
 
-    @DeleteMapping("/{userId}")
+    @DeleteMapping(USER_ID_PATH)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteUser(@PathVariable Long userId) {
         log.info("DELETE /admin/users/{}", userId);

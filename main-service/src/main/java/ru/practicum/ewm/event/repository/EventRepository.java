@@ -19,7 +19,7 @@ public interface EventRepository extends JpaRepository<Event, Long>, JpaSpecific
 
     @Override
     @EntityGraph(attributePaths = {"category", "initiator"})
-    Page<Event> findAll(Specification<Event> spec, Pageable pageable);
+    Page<Event> findAll(Specification<Event> specification, Pageable pageable);
 
     @EntityGraph(attributePaths = {"category", "initiator"})
     List<Event> findAllByInitiatorId(Long initiatorId, Pageable pageable);

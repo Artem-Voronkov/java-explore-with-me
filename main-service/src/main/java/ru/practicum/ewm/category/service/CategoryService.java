@@ -7,9 +7,9 @@ import java.util.List;
 
 public interface CategoryService {
 
-    CategoryDto createCategory(NewCategoryDto dto);
+    CategoryDto createCategory(NewCategoryDto newCategoryDto);
 
-    CategoryDto updateCategory(Long catId, CategoryDto dto);
+    CategoryDto updateCategory(Long catId, CategoryDto categoryDto);
 
     void deleteCategory(Long catId);
 

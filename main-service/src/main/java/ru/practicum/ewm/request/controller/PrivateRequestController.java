@@ -25,6 +25,8 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PrivateRequestController {
 
+    private static final String CANCEL_REQUEST_PATH = "/{requestId}/cancel";
+
     RequestService requestService;
 
     @GetMapping
@@ -40,7 +42,7 @@ public class PrivateRequestController {
         return requestService.createRequest(userId, eventId);
     }
 
-    @PatchMapping("/{requestId}/cancel")
+    @PatchMapping(CANCEL_REQUEST_PATH)
     public ParticipationRequestDto cancelRequest(@PathVariable Long userId, @PathVariable Long requestId) {
         log.info("PATCH /users/{}/requests/{}/cancel", userId, requestId);
         return requestService.cancelRequest(userId, requestId);

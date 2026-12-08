@@ -790,7 +790,7 @@
                   "    pm.response.to.have.status(200);",
                   "});",
                   "pm.test(\"Ответ является массивом и содержит созданное место\", function () {",
-                  "    const ids = pm.response.json().map(p => p.id);",
+                  "    const ids = pm.response.json().map(place => place.id);",
                   "    pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"placeId\")));",
                   "});"
                 ]
@@ -966,7 +966,7 @@
                   "pm.test(\"Код ответа 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "const ids = pm.response.json().map(e => e.id);",
+                  "const ids = pm.response.json().map(event => event.id);",
                   "pm.test(\"В ответе есть событие в Москве\", function () { pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"eventInsideId\"))); });",
                   "pm.test(\"В ответе нет: событие в Санкт-Петербурге\", function () { pm.expect(ids).to.not.include(Number(pm.collectionVariables.get(\"eventOutsideId\"))); });"
                 ]
@@ -1071,7 +1071,7 @@
                   "pm.test(\"Код ответа 200\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "const ids = pm.response.json().map(e => e.id);",
+                  "const ids = pm.response.json().map(event => event.id);",
                   "pm.test(\"В ответе есть событие в Москве\", function () { pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"eventInsideId\"))); });",
                   "pm.test(\"В ответе есть событие в Санкт-Петербурге\", function () { pm.expect(ids).to.include(Number(pm.collectionVariables.get(\"eventOutsideId\"))); });"
                 ]

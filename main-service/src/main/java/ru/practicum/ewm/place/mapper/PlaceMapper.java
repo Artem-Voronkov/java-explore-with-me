@@ -9,12 +9,12 @@ public final class PlaceMapper {
     private PlaceMapper() {
     }
 
-    public static Place toPlace(NewPlaceDto dto) {
+    public static Place toPlace(NewPlaceDto newPlaceDto) {
         return Place.builder()
-                .name(dto.getName())
-                .lat(dto.getLat())
-                .lon(dto.getLon())
-                .radius(dto.getRadius())
+                .name(newPlaceDto.getName())
+                .lat(newPlaceDto.getLat())
+                .lon(newPlaceDto.getLon())
+                .radius(newPlaceDto.getRadius())
                 .build();
     }
 

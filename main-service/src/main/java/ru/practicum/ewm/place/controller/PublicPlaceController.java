@@ -26,6 +26,10 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PublicPlaceController {
 
+    private static final String PLACE_ID_PATH = "/{placeId}";
+
+    private static final String PLACE_EVENTS_PATH = PLACE_ID_PATH + "/events";
+
     PlaceService placeService;
 
     @GetMapping
@@ -37,13 +41,13 @@ public class PublicPlaceController {
         return placeService.getPlaces(from, size);
     }
 
-    @GetMapping("/{placeId}")
+    @GetMapping(PLACE_ID_PATH)
     public PlaceDto getPlace(@PathVariable Long placeId) {
         log.info("GET /places/{}", placeId);
         return placeService.getPlace(placeId);
     }
 
-    @GetMapping("/{placeId}/events")
+    @GetMapping(PLACE_EVENTS_PATH)
     public List<EventShortDto> getPlaceEvents(@PathVariable Long placeId,
                                               @RequestParam(defaultValue = "0")
                                               @PositiveOrZero(message = "Параметр from не может быть отрицательным")

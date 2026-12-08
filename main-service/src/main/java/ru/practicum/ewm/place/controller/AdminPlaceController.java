@@ -26,22 +26,24 @@ import ru.practicum.ewm.place.service.PlaceService;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class AdminPlaceController {
 
+    private static final String PLACE_ID_PATH = "/{placeId}";
+
     PlaceService placeService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public PlaceDto createPlace(@Valid @RequestBody NewPlaceDto dto) {
-        log.info("POST /admin/places: {}", dto);
-        return placeService.createPlace(dto);
+    public PlaceDto createPlace(@Valid @RequestBody NewPlaceDto newPlaceDto) {
+        log.info("POST /admin/places: {}", newPlaceDto);
+        return placeService.createPlace(newPlaceDto);
     }
 
-    @PatchMapping("/{placeId}")
+    @PatchMapping(PLACE_ID_PATH)
     public PlaceDto updatePlace(@PathVariable Long placeId, @Valid @RequestBody UpdatePlaceRequest request) {
         log.info("PATCH /admin/places/{}: {}", placeId, request);
         return placeService.updatePlace(placeId, request);
     }
 
-    @DeleteMapping("/{placeId}")
+    @DeleteMapping(PLACE_ID_PATH)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletePlace(@PathVariable Long placeId) {
         log.info("DELETE /admin/places/{}", placeId);

@@ -43,14 +43,14 @@ public class Place {
     Float radius;
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         }
-        if (!(o instanceof Place)) {
+        if (!(other instanceof Place)) {
             return false;
         }
-        return id != null && id.equals(((Place) o).getId());
+        return id != null && id.equals(((Place) other).getId());
     }
 
     @Override

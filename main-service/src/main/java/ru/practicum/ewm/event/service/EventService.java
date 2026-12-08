@@ -16,7 +16,7 @@ public interface EventService {
 
     List<EventShortDto> getUserEvents(Long userId, int from, int size);
 
-    EventFullDto createEvent(Long userId, NewEventDto dto);
+    EventFullDto createEvent(Long userId, NewEventDto newEventDto);
 
     EventFullDto getUserEvent(Long userId, Long eventId);
 
