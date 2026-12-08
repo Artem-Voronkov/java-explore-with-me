@@ -24,21 +24,21 @@ public class ErrorHandler {
             HttpMessageNotReadableException.class
     })
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ApiError handleBadRequest(Exception e) {
-        log.warn("400 BAD_REQUEST: {}", e.getMessage());
+    public ApiError handleBadRequest(Exception exception) {
+        log.warn("400 BAD_REQUEST: {}", exception.getMessage());
         return new ApiError(HttpStatus.BAD_REQUEST.name(),
                 "Incorrectly made request.",
-                e.getMessage(),
+                exception.getMessage(),
                 LocalDateTime.now());
     }
 
     @ExceptionHandler
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public ApiError handleOther(Throwable e) {
-        log.error("500 INTERNAL_SERVER_ERROR", e);
+    public ApiError handleOther(Throwable exception) {
+        log.error("500 INTERNAL_SERVER_ERROR", exception);
         return new ApiError(HttpStatus.INTERNAL_SERVER_ERROR.name(),
                 "Internal server error.",
-                e.getMessage(),
+                exception.getMessage(),
                 LocalDateTime.now());
     }
 }

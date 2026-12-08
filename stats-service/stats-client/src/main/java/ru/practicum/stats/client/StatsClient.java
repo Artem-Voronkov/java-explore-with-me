@@ -43,8 +43,8 @@ public class StatsClient {
                     .body(hitDto)
                     .retrieve()
                     .toBodilessEntity();
-        } catch (RestClientException e) {
-            log.warn("Не удалось отправить обращение в сервис статистики: {}", e.getMessage());
+        } catch (RestClientException exception) {
+            log.warn("Не удалось отправить обращение в сервис статистики: {}", exception.getMessage());
         }
     }
 
@@ -75,8 +75,8 @@ public class StatsClient {
                     .body(new ParameterizedTypeReference<List<ViewStatsDto>>() {
                     });
             return stats == null ? Collections.emptyList() : stats;
-        } catch (RestClientException e) {
-            log.warn("Не удалось получить статистику: {}", e.getMessage());
+        } catch (RestClientException exception) {
+            log.warn("Не удалось получить статистику: {}", exception.getMessage());
             return Collections.emptyList();
         }
     }

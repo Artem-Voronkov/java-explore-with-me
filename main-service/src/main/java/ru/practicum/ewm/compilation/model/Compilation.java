@@ -52,14 +52,14 @@ public class Compilation {
     Set<Event> events = new HashSet<>();
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         }
-        if (!(o instanceof Compilation)) {
+        if (!(other instanceof Compilation)) {
             return false;
         }
-        return id != null && id.equals(((Compilation) o).getId());
+        return id != null && id.equals(((Compilation) other).getId());
     }
 
     @Override

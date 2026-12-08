@@ -26,23 +26,25 @@ import ru.practicum.ewm.compilation.service.CompilationService;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class AdminCompilationController {
 
+    private static final String COMPILATION_ID_PATH = "/{compId}";
+
     CompilationService compilationService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public CompilationDto createCompilation(@Valid @RequestBody NewCompilationDto dto) {
-        log.info("POST /admin/compilations: {}", dto);
-        return compilationService.createCompilation(dto);
+    public CompilationDto createCompilation(@Valid @RequestBody NewCompilationDto newCompilationDto) {
+        log.info("POST /admin/compilations: {}", newCompilationDto);
+        return compilationService.createCompilation(newCompilationDto);
     }
 
-    @PatchMapping("/{compId}")
+    @PatchMapping(COMPILATION_ID_PATH)
     public CompilationDto updateCompilation(@PathVariable Long compId,
                                             @Valid @RequestBody UpdateCompilationRequest request) {
         log.info("PATCH /admin/compilations/{}: {}", compId, request);
         return compilationService.updateCompilation(compId, request);
     }
 
-    @DeleteMapping("/{compId}")
+    @DeleteMapping(COMPILATION_ID_PATH)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteCompilation(@PathVariable Long compId) {
         log.info("DELETE /admin/compilations/{}", compId);

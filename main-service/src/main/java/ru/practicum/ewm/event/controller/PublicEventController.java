@@ -31,6 +31,8 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PublicEventController {
 
+    private static final String EVENT_ID_PATH = "/{id}";
+
     EventService eventService;
 
     @GetMapping
@@ -56,7 +58,7 @@ public class PublicEventController {
                 sort, from, size, request);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping(EVENT_ID_PATH)
     public EventFullDto getEvent(@PathVariable Long id, HttpServletRequest request) {
         log.info("GET /events/{}", id);
         return eventService.getPublicEvent(id, request);

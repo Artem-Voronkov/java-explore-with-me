@@ -72,13 +72,13 @@ public class EventServiceImpl implements EventService {
 
     @Override
     @Transactional
-    public EventFullDto createEvent(Long userId, NewEventDto dto) {
+    public EventFullDto createEvent(Long userId, NewEventDto newEventDto) {
         User initiator = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException(String.format("Пользователь с id=%d не найден", userId)));
-        Category category = getCategoryOrThrow(dto.getCategory());
-        checkEventDate(dto.getEventDate(), USER_MIN_HOURS_BEFORE_EVENT);
+        Category category = getCategoryOrThrow(newEventDto.getCategory());
+        checkEventDate(newEventDto.getEventDate(), USER_MIN_HOURS_BEFORE_EVENT);
 
-        Event saved = eventRepository.save(EventMapper.toEvent(dto, category, initiator));
+        Event saved = eventRepository.save(EventMapper.toEvent(newEventDto, category, initiator));
         log.info("Пользователь id={} создал событие: {}", userId, saved);
         return EventMapper.toEventFullDto(saved, 0L, 0L);
     }
@@ -117,12 +117,12 @@ public class EventServiceImpl implements EventService {
                                                   LocalDateTime rangeStart, LocalDateTime rangeEnd,
                                                   int from, int size) {
         checkRange(rangeStart, rangeEnd);
-        Specification<Event> spec = Specification.where(initiatorIn(users))
+        Specification<Event> specification = Specification.where(initiatorIn(users))
                 .and(stateIn(states))
                 .and(categoryIn(categories))
                 .and(eventDateFrom(rangeStart))
                 .and(eventDateTo(rangeEnd));
-        List<Event> events = eventRepository.findAll(spec, PageRequestUtil.of(from, size, Sort.by("id")))
+        List<Event> events = eventRepository.findAll(specification, PageRequestUtil.of(from, size, Sort.by("id")))
                 .getContent();
         return eventStatsService.toEventFullDtos(events);
     }
@@ -158,7 +158,7 @@ public class EventServiceImpl implements EventService {
         checkRange(rangeStart, rangeEnd);
         LocalDateTime start = (rangeStart == null && rangeEnd == null) ? LocalDateTime.now() : rangeStart;
 
-        Specification<Event> spec = Specification.where(hasState(EventState.PUBLISHED))
+        Specification<Event> specification = Specification.where(hasState(EventState.PUBLISHED))
                 .and(textInAnnotationOrDescription(text))
                 .and(categoryIn(categories))
                 .and(paidIs(paid))
@@ -166,7 +166,7 @@ public class EventServiceImpl implements EventService {
                 .and(eventDateTo(rangeEnd))
                 .and(onlyAvailable(onlyAvailable));
         Sort order = sort == EventSort.EVENT_DATE ? Sort.by("eventDate") : Sort.by("id");
-        List<Event> events = eventRepository.findAll(spec, PageRequestUtil.of(from, size, order)).getContent();
+        List<Event> events = eventRepository.findAll(specification, PageRequestUtil.of(from, size, order)).getContent();
 
         eventStatsService.saveHit(httpRequest);
         List<EventShortDto> result = eventStatsService.toEventShortDtos(events);

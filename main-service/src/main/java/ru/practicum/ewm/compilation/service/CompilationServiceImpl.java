@@ -45,12 +45,13 @@ public class CompilationServiceImpl implements CompilationService {
 
     @Override
     @Transactional
-    public CompilationDto createCompilation(NewCompilationDto dto) {
-        if (compilationRepository.existsByTitle(dto.getTitle())) {
-            throw new ConflictException(String.format("Подборка с заголовком %s уже существует", dto.getTitle()));
+    public CompilationDto createCompilation(NewCompilationDto newCompilationDto) {
+        if (compilationRepository.existsByTitle(newCompilationDto.getTitle())) {
+            throw new ConflictException(
+                    String.format("Подборка с заголовком %s уже существует", newCompilationDto.getTitle()));
         }
         Compilation saved = compilationRepository.save(
-                CompilationMapper.toCompilation(dto, findEvents(dto.getEvents())));
+                CompilationMapper.toCompilation(newCompilationDto, findEvents(newCompilationDto.getEvents())));
         log.info("Создана подборка: {}", saved);
         return toDtos(List.of(saved)).get(0);
     }

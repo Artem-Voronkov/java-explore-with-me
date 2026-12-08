@@ -25,18 +25,21 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PublicCategoryController {
 
+    private static final String CATEGORY_ID_PATH = "/{catId}";
+
     CategoryService categoryService;
 
     @GetMapping
     public List<CategoryDto> getCategories(@RequestParam(defaultValue = "0")
-                                           @PositiveOrZero(message = "Параметр from не может быть отрицательным") int from,
+                                           @PositiveOrZero(message = "Параметр from не может быть отрицательным")
+                                           int from,
                                            @RequestParam(defaultValue = "10")
                                            @Positive(message = "Параметр size должен быть больше 0") int size) {
         log.info("GET /categories: from={}, size={}", from, size);
         return categoryService.getCategories(from, size);
     }
 
-    @GetMapping("/{catId}")
+    @GetMapping(CATEGORY_ID_PATH)
     public CategoryDto getCategory(@PathVariable Long catId) {
         log.info("GET /categories/{}", catId);
         return categoryService.getCategory(catId);

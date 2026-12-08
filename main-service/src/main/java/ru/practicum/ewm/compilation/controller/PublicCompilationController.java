@@ -25,6 +25,8 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PublicCompilationController {
 
+    private static final String COMPILATION_ID_PATH = "/{compId}";
+
     CompilationService compilationService;
 
     @GetMapping
@@ -38,7 +40,7 @@ public class PublicCompilationController {
         return compilationService.getCompilations(pinned, from, size);
     }
 
-    @GetMapping("/{compId}")
+    @GetMapping(COMPILATION_ID_PATH)
     public CompilationDto getCompilation(@PathVariable Long compId) {
         log.info("GET /compilations/{}", compId);
         return compilationService.getCompilation(compId);

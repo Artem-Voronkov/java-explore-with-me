@@ -34,12 +34,15 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PrivateEventController {
 
+    private static final String EVENT_ID_PATH = "/{eventId}";
+
     EventService eventService;
 
     @GetMapping
     public List<EventShortDto> getUserEvents(@PathVariable Long userId,
                                              @RequestParam(defaultValue = "0")
-                                             @PositiveOrZero(message = "Параметр from не может быть отрицательным") int from,
+                                             @PositiveOrZero(message = "Параметр from не может быть отрицательным")
+                                             int from,
                                              @RequestParam(defaultValue = "10")
                                              @Positive(message = "Параметр size должен быть больше 0") int size) {
         log.info("GET /users/{}/events: from={}, size={}", userId, from, size);
@@ -48,18 +51,18 @@ public class PrivateEventController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public EventFullDto createEvent(@PathVariable Long userId, @Valid @RequestBody NewEventDto dto) {
-        log.info("POST /users/{}/events: {}", userId, dto);
-        return eventService.createEvent(userId, dto);
+    public EventFullDto createEvent(@PathVariable Long userId, @Valid @RequestBody NewEventDto newEventDto) {
+        log.info("POST /users/{}/events: {}", userId, newEventDto);
+        return eventService.createEvent(userId, newEventDto);
     }
 
-    @GetMapping("/{eventId}")
+    @GetMapping(EVENT_ID_PATH)
     public EventFullDto getUserEvent(@PathVariable Long userId, @PathVariable Long eventId) {
         log.info("GET /users/{}/events/{}", userId, eventId);
         return eventService.getUserEvent(userId, eventId);
     }
 
-    @PatchMapping("/{eventId}")
+    @PatchMapping(EVENT_ID_PATH)
     public EventFullDto updateUserEvent(@PathVariable Long userId,
                                         @PathVariable Long eventId,
                                         @Valid @RequestBody UpdateEventUserRequest request) {

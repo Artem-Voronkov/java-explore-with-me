@@ -32,23 +32,25 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
-    public CategoryDto createCategory(NewCategoryDto dto) {
-        if (categoryRepository.existsByName(dto.getName())) {
-            throw new ConflictException(String.format("Категория с названием %s уже существует", dto.getName()));
+    public CategoryDto createCategory(NewCategoryDto newCategoryDto) {
+        if (categoryRepository.existsByName(newCategoryDto.getName())) {
+            throw new ConflictException(
+                    String.format("Категория с названием %s уже существует", newCategoryDto.getName()));
         }
-        Category saved = categoryRepository.save(CategoryMapper.toCategory(dto));
+        Category saved = categoryRepository.save(CategoryMapper.toCategory(newCategoryDto));
         log.info("Создана категория: {}", saved);
         return CategoryMapper.toCategoryDto(saved);
     }
 
     @Override
     @Transactional
-    public CategoryDto updateCategory(Long catId, CategoryDto dto) {
+    public CategoryDto updateCategory(Long catId, CategoryDto categoryDto) {
         Category category = getCategoryOrThrow(catId);
-        if (categoryRepository.existsByNameAndIdNot(dto.getName(), catId)) {
-            throw new ConflictException(String.format("Категория с названием %s уже существует", dto.getName()));
+        if (categoryRepository.existsByNameAndIdNot(categoryDto.getName(), catId)) {
+            throw new ConflictException(
+                    String.format("Категория с названием %s уже существует", categoryDto.getName()));
         }
-        category.setName(dto.getName());
+        category.setName(categoryDto.getName());
         log.info("Обновлена категория: {}", category);
         return CategoryMapper.toCategoryDto(category);
     }

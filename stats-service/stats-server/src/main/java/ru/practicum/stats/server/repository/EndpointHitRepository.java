@@ -13,44 +13,44 @@ import java.util.List;
 public interface EndpointHitRepository extends JpaRepository<EndpointHit, Long> {
 
     @Query("""
-            SELECT new ru.practicum.stats.dto.ViewStatsDto(h.app, h.uri, COUNT(h.ip))
-            FROM EndpointHit h
-            WHERE h.timestamp BETWEEN :start AND :end
-            GROUP BY h.app, h.uri
-            ORDER BY COUNT(h.ip) DESC
+            SELECT new ru.practicum.stats.dto.ViewStatsDto(hit.app, hit.uri, COUNT(hit.ip))
+            FROM EndpointHit hit
+            WHERE hit.timestamp BETWEEN :start AND :end
+            GROUP BY hit.app, hit.uri
+            ORDER BY COUNT(hit.ip) DESC
             """)
     List<ViewStatsDto> findStats(@Param("start") LocalDateTime start,
                                  @Param("end") LocalDateTime end);
 
     @Query("""
-            SELECT new ru.practicum.stats.dto.ViewStatsDto(h.app, h.uri, COUNT(DISTINCT h.ip))
-            FROM EndpointHit h
-            WHERE h.timestamp BETWEEN :start AND :end
-            GROUP BY h.app, h.uri
-            ORDER BY COUNT(DISTINCT h.ip) DESC
+            SELECT new ru.practicum.stats.dto.ViewStatsDto(hit.app, hit.uri, COUNT(DISTINCT hit.ip))
+            FROM EndpointHit hit
+            WHERE hit.timestamp BETWEEN :start AND :end
+            GROUP BY hit.app, hit.uri
+            ORDER BY COUNT(DISTINCT hit.ip) DESC
             """)
     List<ViewStatsDto> findUniqueStats(@Param("start") LocalDateTime start,
                                        @Param("end") LocalDateTime end);
 
     @Query("""
-            SELECT new ru.practicum.stats.dto.ViewStatsDto(h.app, h.uri, COUNT(h.ip))
-            FROM EndpointHit h
-            WHERE h.timestamp BETWEEN :start AND :end
-              AND h.uri IN :uris
-            GROUP BY h.app, h.uri
-            ORDER BY COUNT(h.ip) DESC
+            SELECT new ru.practicum.stats.dto.ViewStatsDto(hit.app, hit.uri, COUNT(hit.ip))
+            FROM EndpointHit hit
+            WHERE hit.timestamp BETWEEN :start AND :end
+              AND hit.uri IN :uris
+            GROUP BY hit.app, hit.uri
+            ORDER BY COUNT(hit.ip) DESC
             """)
     List<ViewStatsDto> findStatsByUris(@Param("start") LocalDateTime start,
                                        @Param("end") LocalDateTime end,
                                        @Param("uris") Collection<String> uris);
 
     @Query("""
-            SELECT new ru.practicum.stats.dto.ViewStatsDto(h.app, h.uri, COUNT(DISTINCT h.ip))
-            FROM EndpointHit h
-            WHERE h.timestamp BETWEEN :start AND :end
-              AND h.uri IN :uris
-            GROUP BY h.app, h.uri
-            ORDER BY COUNT(DISTINCT h.ip) DESC
+            SELECT new ru.practicum.stats.dto.ViewStatsDto(hit.app, hit.uri, COUNT(DISTINCT hit.ip))
+            FROM EndpointHit hit
+            WHERE hit.timestamp BETWEEN :start AND :end
+              AND hit.uri IN :uris
+            GROUP BY hit.app, hit.uri
+            ORDER BY COUNT(DISTINCT hit.ip) DESC
             """)
     List<ViewStatsDto> findUniqueStatsByUris(@Param("start") LocalDateTime start,
                                              @Param("end") LocalDateTime end,

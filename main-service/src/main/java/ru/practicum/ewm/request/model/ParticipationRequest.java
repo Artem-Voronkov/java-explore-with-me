@@ -57,14 +57,14 @@ public class ParticipationRequest {
     RequestStatus status;
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         }
-        if (!(o instanceof ParticipationRequest)) {
+        if (!(other instanceof ParticipationRequest)) {
             return false;
         }
-        return id != null && id.equals(((ParticipationRequest) o).getId());
+        return id != null && id.equals(((ParticipationRequest) other).getId());
     }
 
     @Override

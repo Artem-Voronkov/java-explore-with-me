@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface CompilationService {
 
-    CompilationDto createCompilation(NewCompilationDto dto);
+    CompilationDto createCompilation(NewCompilationDto newCompilationDto);
 
     CompilationDto updateCompilation(Long compId, UpdateCompilationRequest request);
 

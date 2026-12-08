@@ -19,19 +19,19 @@ public final class EventMapper {
     private EventMapper() {
     }
 
-    public static Event toEvent(NewEventDto dto, Category category, User initiator) {
+    public static Event toEvent(NewEventDto newEventDto, Category category, User initiator) {
         return Event.builder()
-                .title(dto.getTitle())
-                .annotation(dto.getAnnotation())
-                .description(dto.getDescription())
+                .title(newEventDto.getTitle())
+                .annotation(newEventDto.getAnnotation())
+                .description(newEventDto.getDescription())
                 .category(category)
                 .initiator(initiator)
-                .eventDate(dto.getEventDate())
+                .eventDate(newEventDto.getEventDate())
                 .createdOn(LocalDateTime.now())
-                .location(toLocation(dto.getLocation()))
-                .paid(dto.getPaid())
-                .participantLimit(dto.getParticipantLimit())
-                .requestModeration(dto.getRequestModeration())
+                .location(toLocation(newEventDto.getLocation()))
+                .paid(newEventDto.getPaid())
+                .participantLimit(newEventDto.getParticipantLimit())
+                .requestModeration(newEventDto.getRequestModeration())
                 .state(EventState.PENDING)
                 .build();
     }
@@ -71,8 +71,8 @@ public final class EventMapper {
                 .build();
     }
 
-    public static Location toLocation(LocationDto dto) {
-        return new Location(dto.getLat(), dto.getLon());
+    public static Location toLocation(LocationDto locationDto) {
+        return new Location(locationDto.getLat(), locationDto.getLon());
     }
 
     public static LocationDto toLocationDto(Location location) {

@@ -25,22 +25,24 @@ import ru.practicum.ewm.category.service.CategoryService;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class AdminCategoryController {
 
+    private static final String CATEGORY_ID_PATH = "/{catId}";
+
     CategoryService categoryService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public CategoryDto createCategory(@Valid @RequestBody NewCategoryDto dto) {
-        log.info("POST /admin/categories: {}", dto);
-        return categoryService.createCategory(dto);
+    public CategoryDto createCategory(@Valid @RequestBody NewCategoryDto newCategoryDto) {
+        log.info("POST /admin/categories: {}", newCategoryDto);
+        return categoryService.createCategory(newCategoryDto);
     }
 
-    @PatchMapping("/{catId}")
-    public CategoryDto updateCategory(@PathVariable Long catId, @Valid @RequestBody CategoryDto dto) {
-        log.info("PATCH /admin/categories/{}: {}", catId, dto);
-        return categoryService.updateCategory(catId, dto);
+    @PatchMapping(CATEGORY_ID_PATH)
+    public CategoryDto updateCategory(@PathVariable Long catId, @Valid @RequestBody CategoryDto categoryDto) {
+        log.info("PATCH /admin/categories/{}: {}", catId, categoryDto);
+        return categoryService.updateCategory(catId, categoryDto);
     }
 
-    @DeleteMapping("/{catId}")
+    @DeleteMapping(CATEGORY_ID_PATH)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteCategory(@PathVariable Long catId) {
         log.info("DELETE /admin/categories/{}", catId);

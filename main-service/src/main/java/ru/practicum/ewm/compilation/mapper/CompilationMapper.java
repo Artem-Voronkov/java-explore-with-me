@@ -14,10 +14,10 @@ public final class CompilationMapper {
     private CompilationMapper() {
     }
 
-    public static Compilation toCompilation(NewCompilationDto dto, Set<Event> events) {
+    public static Compilation toCompilation(NewCompilationDto newCompilationDto, Set<Event> events) {
         return Compilation.builder()
-                .title(dto.getTitle())
-                .pinned(dto.getPinned())
+                .title(newCompilationDto.getTitle())
+                .pinned(newCompilationDto.getPinned())
                 .events(events)
                 .build();
     }

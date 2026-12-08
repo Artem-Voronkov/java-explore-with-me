@@ -33,6 +33,8 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class AdminEventController {
 
+    private static final String EVENT_ID_PATH = "/{eventId}";
+
     EventService eventService;
 
     @GetMapping
@@ -53,7 +55,7 @@ public class AdminEventController {
         return eventService.searchEventsByAdmin(users, states, categories, rangeStart, rangeEnd, from, size);
     }
 
-    @PatchMapping("/{eventId}")
+    @PatchMapping(EVENT_ID_PATH)
     public EventFullDto updateEvent(@PathVariable Long eventId,
                                     @Valid @RequestBody UpdateEventAdminRequest request) {
         log.info("PATCH /admin/events/{}: {}", eventId, request);
