@@ -87,4 +87,14 @@ public final class EventSpecifications {
                     cb.greaterThan(root.<Integer>get("participantLimit").as(Long.class), confirmed));
         };
     }
+
+    public static Specification<Event> withinRadius(Float lat, Float lon, Float radius) {
+        return (root, query, cb) -> cb.lessThanOrEqualTo(
+                cb.function("distance", Double.class,
+                        root.get("location").get("lat"),
+                        root.get("location").get("lon"),
+                        cb.literal(lat),
+                        cb.literal(lon)),
+                radius.doubleValue());
+    }
 }

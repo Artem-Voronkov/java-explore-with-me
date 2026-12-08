@@ -5,8 +5,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.practicum.ewm.event.dto.EventShortDto;
+import ru.practicum.ewm.event.model.Event;
+import ru.practicum.ewm.event.model.EventState;
+import ru.practicum.ewm.event.repository.EventRepository;
+import ru.practicum.ewm.event.service.EventStatsService;
 import ru.practicum.ewm.exception.ConflictException;
 import ru.practicum.ewm.exception.NotFoundException;
 import ru.practicum.ewm.place.dto.NewPlaceDto;
@@ -17,7 +23,12 @@ import ru.practicum.ewm.place.model.Place;
 import ru.practicum.ewm.place.repository.PlaceRepository;
 import ru.practicum.ewm.util.PageRequestUtil;
 
+import java.time.LocalDateTime;
 import java.util.List;
+
+import static ru.practicum.ewm.event.repository.EventSpecifications.eventDateFrom;
+import static ru.practicum.ewm.event.repository.EventSpecifications.hasState;
+import static ru.practicum.ewm.event.repository.EventSpecifications.withinRadius;
 
 @Slf4j
 @Service
@@ -27,6 +38,10 @@ import java.util.List;
 public class PlaceServiceImpl implements PlaceService {
 
     PlaceRepository placeRepository;
+
+    EventRepository eventRepository;
+
+    EventStatsService eventStatsService;
 
     @Override
     @Transactional
@@ -83,6 +98,17 @@ public class PlaceServiceImpl implements PlaceService {
     @Override
     public PlaceDto getPlace(Long placeId) {
         return PlaceMapper.toPlaceDto(getPlaceOrThrow(placeId));
+    }
+
+    @Override
+    public List<EventShortDto> getPlaceEvents(Long placeId, int from, int size) {
+        Place place = getPlaceOrThrow(placeId);
+        Specification<Event> spec = Specification.where(hasState(EventState.PUBLISHED))
+                .and(eventDateFrom(LocalDateTime.now()))
+                .and(withinRadius(place.getLat(), place.getLon(), place.getRadius()));
+        List<Event> events = eventRepository.findAll(spec, PageRequestUtil.of(from, size, Sort.by("eventDate")))
+                .getContent();
+        return eventStatsService.toEventShortDtos(events);
     }
 
     private Place getPlaceOrThrow(Long placeId) {
